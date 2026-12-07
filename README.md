@@ -88,7 +88,8 @@ pytest
 
 **Input**(App home): <img width="1366" height="635" alt="app-home" src="https://github.com/user-attachments/assets/c81fe84a-2f6f-4c3a-b65a-a10ffc5d2915" />
 
-**Output**(Validator view):<img width="1366" height="768" alt="validator" src="https://github.com/user-attachments/assets/f0317b2e-5ac9-4c93-be8b-a5895f2dee7c" />
+**Output**(Validator view):<img width="1366" height="631" alt="validator" src="https://github.com/user-attachments/assets/505babea-a4f0-4f95-8b1c-35dbb41c1af7" />
+
 
 
 
