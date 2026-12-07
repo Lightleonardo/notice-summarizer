@@ -86,8 +86,8 @@ pytest
 
 ## Screenshots
 
-[App home](notice-summarizer\screenshots\app-home.png)
-[Validator view](notice-summarizer\screenshots\validator.png) 
+[App home](screenshots\app-home.png)
+[Validator view](screenshots\validator.png) 
 
 
 ## Evaluation
