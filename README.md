@@ -3,6 +3,18 @@
 Turn a school notice into a short, parent-friendly summary — with a fact check
 that catches dropped or invented dates, times, amounts, and contacts.
 
+## Problem
+
+School notices arrive as walls of text — greetings, thank-yous, several unrelated
+paragraphs — and the part a parent actually needs (the date, the time, the
+amount, the contact) is buried somewhere in the middle. Parents skim, miss the
+one fact that matters, and the child pays for it.
+
+Summarising with an AI model helps, but a fluent summary can quietly change a
+date or drop a phone number. A wrong date is worse than no summary at all.
+
+## Solution
+
 Two summaries are produced side by side:
 
 - a **rule-based extractive baseline** that can only copy sentences out of the
@@ -14,7 +26,22 @@ Two summaries are produced side by side:
 A rule-based **checklist** also judges the *input* notice (audience, date, action,
 next step, weekday consistency), and the user can always edit the final text.
 
+The design rule throughout is **preservation beats brevity**: a summary that is
+shorter but wrong is a failure, so every fact is checked before anything is shown.
+
+## Tech stack
+
+- **Python 3.13**
+- **LangChain** (`langchain-core`, `langchain-openai`) — model calls and
+  structured output
+- **Pydantic v2** — the typed summary schema and validation
+- **Streamlit** — the web UI
+- **python-dotenv** — configuration loaded from `.env`
+- **pytest** — the test suite
+
 ## How it works
+
+These are the documented workflow steps (there is no separate notebook):
 
 1. The notice is cleaned and validated (not empty, 5–3000 words).
 2. A checklist flags anything vague or inconsistent in the input notice.
@@ -57,6 +84,12 @@ streamlit run app.py
 pytest
 ```
 
+## Screenshots
+
+[App home](notice-summarizer\screenshots\app-home.png)
+[Validator view](notice-summarizer\screenshots\validator.png) 
+
+
 ## Evaluation
 
 `python evaluate.py` writes `docs/evaluation.md`: words in/out, reduction, fact
@@ -66,9 +99,58 @@ recall rather than a text-overlap score like ROUGE, because ROUGE rewards fluent
 wording but cannot tell that "3 December" became "4 December" — see the rationale
 in [docs/evaluation.md](docs/evaluation.md).
 
-## Demo
+### Sample prompt and expected vs actual output
 
-<!-- Add the screen recording / GIF link here. -->
+**Input** (`samples/01_pta_meeting.txt`, shortened):
+
+> Our next PTA meeting will hold on Tuesday, 8 December 2026 at 10:00 a.m. ... A
+> voluntary contribution of ₦2,000 per family is requested ... call Mrs. Adeyemi
+> on 0803 123 4567 or email pta@example.org.
+
+**Expected** — every fact kept: date *8 December 2026*, time *10:00 a.m.*, amount
+*₦2,000*, phone *0803 123 4567*, email *pta@example.org*.
+
+**Actual (baseline, no model)** — same facts, with the non-essential sentences
+dropped ("We will discuss the end-of-term activities and the inter-house sports."
+and the sign-off):
+
+> BRIGHT SUN ACADEMY — PARENT-TEACHER ASSOCIATION MEETING Our next PTA meeting
+> will hold on Tuesday, 8 December 2026 at 10:00 a.m. in the school hall. A
+> voluntary contribution of ₦2,000 per family is requested to support the sports
+> day. Please bring your receipt booklet. For enquiries, call Mrs. Adeyemi on
+> 0803 123 4567 or email pta@example.org.
+
+**Actual (AI)** — not run: no `OPENAI_API_KEY` is configured. We do not fabricate
+model output; set a key and run `python evaluate.py` to populate the AI table.
+
+### Limitations and safeguards
+
+**Safeguards**
+
+- The AI summary is only shown when the validator finds every fact preserved.
+- One retry, then an automatic fallback to the extractive baseline.
+- The baseline can only copy sentences, so it cannot invent a fact.
+- Failure logs store only a short hash of the notice, never the notice text.
+- Nothing is sent anywhere automatically: the user reviews the result and can
+  override it.
+
+**Limitations**
+
+- The validator checks that facts are *present*, not that the wording is faithful
+  (negation handling is only a rough heuristic).
+- A date written without a year (`27/11`) is not recognised and counts as a
+  dropped fact — a false alarm in the safe direction.
+- Fact recall says nothing about how fluent the summary is.
+
+The full list is in [docs/decisions.md](docs/decisions.md); the metric caveats are
+in [docs/evaluation.md](docs/evaluation.md).
+
+## Demo
+Deployed on streamlit at [https://fip-notice-sum.streamlit.app](https://fip-notice-sum.streamlit.app)
+
+## Presentation
+
+[Classroom Notice Summarization Pipeline Presentation](https://drive.google.com/file/d/17GB6OBXlA1hN5Su_JUpg8glYpaCX3h2K/view)
 
 ## Privacy
 
@@ -93,6 +175,7 @@ notice, never the notice text.
 | `evaluate.py` | Runs the samples and writes `docs/evaluation.md` |
 | `samples/` | Synthetic notices (+ `ground_truth.md`) |
 | `tests/` | pytest suite |
+| `screenshots/` | UI screenshots for the README |
 | `docs/decisions.md` | The reasoning behind the choices |
 | `docs/evaluation.md` | Generated evaluation report |
 | `logs/` | Runtime failure logs (gitignored) |
