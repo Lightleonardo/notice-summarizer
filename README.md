@@ -86,8 +86,10 @@ pytest
 
 ## Screenshots
 
-[App home](screenshots\app-home.png)
-[Validator view](screenshots\validator.png) 
+**Input**(App home): <img width="1366" height="635" alt="app-home" src="https://github.com/user-attachments/assets/c81fe84a-2f6f-4c3a-b65a-a10ffc5d2915" />
+
+**Output**(Validator view):<img width="1366" height="768" alt="validator" src="https://github.com/user-attachments/assets/f0317b2e-5ac9-4c93-be8b-a5895f2dee7c" />
+
 
 
 ## Evaluation
